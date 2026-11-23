@@ -11,6 +11,8 @@ The layout implementation is still `template.typ`. Additions are caller-resolved
 bibliography paths, a validated order for abstract/acknowledgements/declaration,
 and optional abbreviations, symbols and glossary content. Defaults preserve the
 released example's normal and anonymous PDF hashes on the recorded compiler.
+The minimum supported compiler is 0.15.0, independently validated with its official
+CLI and the isolated initialization and synthetic long-document suites.
 
 ## Prepare the minimal submission tree
 
