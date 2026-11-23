@@ -8,13 +8,14 @@
   font-size: 11pt, leading: 0.7em, paragraph-spacing: 0.8em,
   contents: true, contents-depth: 3, list-of-figures: true, list-of-tables: true,
   bibliography-file: none, citation-style: "ieee",
+  frontmatter-order: ("abstract", "acknowledgements", "declaration"),
 )
 
 #let populated(value) = value != none and value != [] and value != ""
 
 #let dissertation(
   config: (:), abstract: [], acknowledgements: none, declaration: none,
-  appendices: none, body,
+  abbreviations: none, symbols: none, glossary: none, appendices: none, body,
 ) = {
   assert(type(config) == dictionary, message: "config must be a dictionary")
   for key in config.keys() {
@@ -39,8 +40,13 @@
     message: "margins must contain non-negative absolute lengths")
   assert(type(c.keywords) == array and c.keywords.all(k => type(k) == str),
     message: "keywords must be an array of strings")
-  assert(c.bibliography-file == none or type(c.bibliography-file) == str,
-    message: "bibliography-file must be a relative path string or none")
+  assert(c.bibliography-file == none or type(c.bibliography-file) in (str, path),
+    message: "bibliography-file must be a path, a package-relative string, or none")
+
+  let front-keys = ("abstract", "acknowledgements", "declaration")
+  assert(type(c.frontmatter-order) == array and c.frontmatter-order.len() == 3
+    and front-keys.all(k => c.frontmatter-order.filter(v => v == k).len() == 1),
+    message: "frontmatter-order must contain abstract, acknowledgements and declaration exactly once")
 
   set document(
     title: c.title,
@@ -90,15 +96,21 @@
     pagebreak()
   }
   counter(page).update(1)
-  let section(title, content) = if populated(content) {
-    heading(level: 1, numbering: none, outlined: false, title)
+  let section(title, content, outlined: false) = if populated(content) {
+    heading(level: 1, numbering: none, outlined: outlined, title)
     content
     pagebreak(weak: true)
   }
-  section([Abstract], abstract)
-  if not c.anonymous {
-    section([Acknowledgements], acknowledgements)
-    section([Declaration], declaration)
+  let fronts = (
+    abstract: ([Abstract], abstract),
+    acknowledgements: ([Acknowledgements], acknowledgements),
+    declaration: ([Declaration], declaration),
+  )
+  for key in c.frontmatter-order {
+    if key == "abstract" or not c.anonymous {
+      let (title, content) = fronts.at(key)
+      section(title, content)
+    }
   }
   if c.contents {
     context if query(heading.where(outlined: true)).len() > 0 {
@@ -116,6 +128,13 @@
         pagebreak(weak: true)
       }
     }
+  }
+  for (title, content) in (
+    ([List of Abbreviations], abbreviations),
+    ([List of Symbols], symbols),
+    ([Glossary], glossary),
+  ) {
+    section(title, content, outlined: true)
   }
   pagebreak(weak: true)
   set page(numbering: "1")

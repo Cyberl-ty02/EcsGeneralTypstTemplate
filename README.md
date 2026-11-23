@@ -1,90 +1,48 @@
-# Generic Academic Dissertation Template for Typst
+# Quiet Quill
 
-An independently maintained generic dissertation template for Typst.
+Configurable dissertations and reports with neutral styling.
 
-**Version: v0.1.0.** A small, configurable starting point for MSc dissertations
-and research reports.
-The included manuscript is a synthetic typesetting example, not an empirical
-study. The identities, institution, collection and table values are fictional;
-the two cited publications are real.
+Quiet Quill provides a small, independently maintained academic document wrapper
+and an editable synthetic MSc-style example. It is not an official University of
+Southampton or ECS template. The development repository's historical `Ecs` name
+implies no institutional endorsement. Always check your own institution's current
+format and submission requirements.
 
-This is an independently maintained, unofficial academic writing template.
-Users are responsible for checking the current dissertation and submission
-requirements of their own institution.
+## Start a document
 
-The `Ecs` in the repository name is a historical personal-project name. It does
-not mean this is an official University of Southampton or ECS template, and the
-project is not endorsed by the University or School.
-
-## Requirements and quick start
-
-Tested with **Typst 0.15.1**. Install the CLI from the
-[official Typst downloads](https://typst.app/open-source/). There are no Universe
-packages, scripts, API credentials or network services required to compile.
-Run these commands from this directory:
+Requires **Typst 0.15.1 or newer**; this candidate was tested with 0.15.1.
+The proposed package version is **0.2.0**. Before it is accepted into the preview
+registry, the commands below require a local installation of this candidate.
 
 ```sh
-mkdir build
-typst compile --root . main.typ build/sample.pdf
-typst compile --root . --input anonymous=true main.typ build/sample-anonymous.pdf
+typst init @preview/quiet-quill:0.2.0 my-dissertation
+cd my-dissertation
+typst compile main.typ sample.pdf
+typst compile --input anonymous=true main.typ sample-anonymous.pdf
 ```
 
-If `build` already exists, skip `mkdir`. On PowerShell, `New-Item -ItemType
-Directory -Force build` also works. To reproduce the tested font selection and
-creation time, use:
+For pre-submission local testing, place the package at
+`local-packages/preview/quiet-quill/0.2.0`, then use the CLI's package-path option:
 
 ```sh
-typst compile --root . --ignore-system-fonts --creation-timestamp 0 main.typ build/sample.pdf
-typst compile --root . --ignore-system-fonts --creation-timestamp 0 --input anonymous=true main.typ build/sample-anonymous.pdf
+typst init --package-path local-packages @preview/quiet-quill:0.2.0 my-dissertation
+typst compile --package-path local-packages my-dissertation/main.typ sample.pdf
 ```
 
-The supplied date is an explicit string in `config.typ`; the template sets PDF
-document dates to `none`. The timestamp flag also stabilises the build environment.
-The reproducibility check compares two builds on one tested machine, not all
-operating systems or future compiler versions. `--ignore-system-fonts` selects
-the compiler's bundled fonts and prevents an installed font from overriding them.
-If you choose a custom font, supply an authorised font with `--font-path` or omit
-that flag and verify the resulting font selection yourself.
+The initialized project contains `main.typ`, `config.typ`, three short chapters,
+an appendix, two bibliography records and its own MIT-0 `LICENSE`. It contains
+no package implementation or parent-directory imports. Edit `config.typ` and
+chapter files; add a chapter with an `#include` in `main.typ`. All identities,
+collections, diagrams, scores and conclusions are fictional. The two cited
+publications are genuine, but no publication text or research results are copied.
 
-## Files and normal use
+## Package API
 
-| File | Purpose |
-| --- | --- |
-| `main.typ` | Imports the template, configuration, three chapters and appendix |
-| `template.typ` | One public document wrapper: `dissertation` |
-| `config.typ` | Metadata, layout, abstract, optional acknowledgements and declaration |
-| `chapters/` | Three independent illustrative chapter files |
-| `appendix.typ` | A fictional appendix |
-| `references.bib` | Two manually entered public bibliography records |
-| `scripts/validate.py` | Optional local acceptance checks |
-| `THIRD_PARTY.md` | Compiler, fonts, bibliography and test-tool provenance |
-| `release-files.txt` | Explicit allowlist of reviewed source files |
-| `build/` | Ignored local PDFs, rendering and validation results |
-
-Edit `config.typ` and the chapter files for ordinary use. Add a chapter by creating
-a `.typ` file under `chapters/` and adding an `#include` in `main.typ`. Use `=` for
-chapter headings, `==` for sections and `===` for subsections. Do not put a
-document wrapper or another `#show: dissertation...` inside a chapter.
-
-The template provides title and abstract pages, optional acknowledgements and
-declaration, contents, optional figure/table lists, numbered headings and
-equations, figures, tables, cross-references, references and appendices.
-
-## Template design and a minimal document
-
-The design follows Typst's official
-[Making a Template tutorial](https://typst.app/docs/tutorial/making-a-template/):
-`template.typ` exports a document wrapper, its last positional argument receives
-the body, and an everything show rule applies it to the rest of the manuscript.
-`.with(...)` supplies named arguments without an extra closure. The wrapper's
-local `set` and `show` rules style its content; `config.typ` keeps repeated values
-in one place. The configuration dictionary groups related settings, while
-abstract and optional front matter remain separate content arguments.
-
-A minimal document, saved alongside `template.typ`, is:
+The only public definition is `dissertation`. It receives the remaining document
+as its last positional argument. Apply it through an everything show rule:
 
 ```typst
-#import "template.typ": dissertation
+#import "@preview/quiet-quill:0.2.0": dissertation
 
 #show: dissertation.with(
   config: (title: "An Illustrative Report", author: "Example Author"),
@@ -95,152 +53,141 @@ A minimal document, saved alongside `template.typ`, is:
 Write your own content here.
 ```
 
-For a full dissertation, start from `main.typ` and edit `config.typ` and the
-chapter files. The template sets PDF metadata from the same configuration used
-on the cover, so title and author values do not need to be entered twice.
-This is a local reusable template; a Typst Universe package manifest is not
-required to use it.
+The wrapper follows the official
+[template tutorial](https://typst.app/docs/tutorial/making-a-template/). Its
+internal defaults and helpers are not exported through `lib.typ`.
 
-## Configuration
+Named content arguments are `abstract` (default `[]`), `acknowledgements`,
+`declaration`, `abbreviations`, `symbols`, `glossary`, and `appendices` (each default `none`). Empty content or `none`
+omits the section without inserting an empty page. No institutional declaration
+is provided: use an accurate declaration required by your current programme,
+when you have the right to use its wording.
 
-The `config` dictionary rejects unknown keys. The only required metadata is a
-nonempty `title` and, outside anonymous mode, a nonempty `author`. Optional text
-fields default to empty strings. Additional native Typst validation applies to
-paper names and layout values.
+The `config` dictionary accepts these keys; unknown keys are rejected:
 
-| Key | Default | Meaning |
+| Keys | Defaults | Meaning |
 | --- | --- | --- |
-| `title`, `author` | `""` | Document title and normal-mode author |
-| `email` | `""` | Normal-mode cover email and `mailto:` link |
-| `institution`, `programme`, `supervisor` | `""` | Optional normal-mode cover fields |
+| `title`, `author` | `""`, `""` | Nonempty title and normal-mode author are required |
+| `email` | `""` | Optional cover email and mailto link |
+| `institution`, `programme`, `supervisor` | `""` | Optional cover fields |
 | `submission-date` | `""` | Explicit cover date; no automatic current date |
 | `keywords` | `()` | Array of strings for normal-mode PDF metadata |
-| `anonymous` | `false` | Suppress template-controlled identity output |
-| `paper` | `"a4"` | A native Typst paper name, e.g. `"a5"` |
-| `margins` | `(x: 25mm, y: 25mm)` | Absolute nonnegative length or native margin dictionary of such lengths |
+| `anonymous` | `false` | Omit template-controlled identity output |
+| `paper` | `"a4"` | Native Typst paper name |
+| `margins` | `(x: 25mm, y: 25mm)` | Nonnegative absolute length or native margin dictionary of such lengths |
 | `font`, `font-size` | `"Libertinus Serif"`, `11pt` | Body family and positive absolute size |
-| `leading` | `0.7em` | Extra space between line boxes, not a Word line-spacing multiplier |
+| `leading` | `0.7em` | Extra inter-line space, not a Word line-spacing multiplier |
 | `paragraph-spacing` | `0.8em` | Space between paragraphs |
-| `contents`, `contents-depth` | `true`, `3` | Heading contents and maximum depth (1–6) |
-| `list-of-figures`, `list-of-tables` | `true`, `true` | Generate only when matching outlined elements exist |
-| `bibliography-file` | `none` | Relative path, resolved from `template.typ`; sample uses `"references.bib"` |
-| `citation-style` | `"ieee"` | Built-in Typst bibliography style |
+| `contents`, `contents-depth` | `true`, `3` | Contents toggle and depth from 1 to 6 |
+| `list-of-figures`, `list-of-tables` | `true`, `true` | Nonempty figure/table lists |
+| `bibliography-file` | `none` | Caller-created `path` to a bibliography; strings are package-relative legacy input |
+| `frontmatter-order` | `("abstract", "acknowledgements", "declaration")` | Each of these three keys exactly once, in the desired order |
+| `citation-style` | `"ieee"` | Typst built-in citation style |
 
-`abstract`, `acknowledgements`, `declaration` and `appendices` are content
-arguments to `dissertation`, not dictionary keys. In the sample, the first three
-are defined in `config.typ` and the appendix is included by `main.typ`. Set an
-optional section to `none` or `[]` to omit it without an empty page. No prescribed
-institutional declaration is supplied. Use your programme's current wording only
-when you have the right to use it and it accurately describes your work.
+## Bibliography and project resources
 
-## Page numbering and layout policy
+The initialized `config.typ` deliberately uses `path("references.bib")`. Construct
+this path in your project before passing it to the package: a plain string read
+inside a package resolves in that package, not in the user's project. See the
+[official path documentation](https://typst.app/docs/reference/foundations/path/).
+Here is a complete document using a project-local bibliography:
 
-The cover has no printed number or PDF page label. It is physically the first
-page, but it is excluded from the following logical numbering. Front matter
-starts at visible roman **i** (normally the abstract); the body restarts at visible
-Arabic **1**, including the first chapter's first page. References and appendices
-continue the Arabic sequence. Appendix headings restart at **A**, **A.1**, etc.
-Equations and each kind of figure/table keep their own global numbering.
+```typst
+#import "@preview/quiet-quill:0.2.0": dissertation
 
-Each chapter, nonempty front section, generated list, bibliography and appendix
-begins on a new page. A page can therefore contain only a short example section.
-Empty lists and empty optional sections are omitted. No running header is used;
-page numbers are centered in the footer. This is a generic design choice, not an
-institutional rule. The template is intended for ordinary portrait documents;
-landscape inserts and specialised two-sided binding layouts require additional
-layout work and validation.
+#show: dissertation.with(config: (
+  title: "A Synthetic Reading Note",
+  author: "Example Author",
+  bibliography-file: path("references.bib"),
+  citation-style: "ieee",
+))
 
-## Figures, tables, equations and citations
-
-The sample uses native `grid`, `block` and `table` elements rather than image
-assets. The original diagram is explicitly `kind: image` so it appears in the
-figure list; it includes `alt` text. Captioned tables use a separate counting
-track and `table.header` for repeated header cells. Table figures are breakable
-across pages. The acceptance fixture checks 130 rows over four pages.
-
-Add a label after an element, such as `<scores>`, and reference it using `@scores`.
-Use numbered display mathematics for equation references. Table captions appear
-above tables; other figure captions appear below the figure.
-
-Add only the records you need to `references.bib`, then cite their keys using
-`@manning2008`, for example. Do not export local attachment paths, private notes
-or a full research library. Change `citation-style` in `config.typ` to a supported
-built-in style. IEEE is a sample choice, not a requirement for any university.
-Set `bibliography-file: none` only when the manuscript has no bibliography
-citations. Public facts about the two records were verified with the
-[publisher](https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C)
-and [Microsoft Research](https://www.microsoft.com/en-us/research/publication/okapi-at-trec-3/).
-No publication text, illustration or bibliography export is bundled.
-
-## Anonymous mode and its limits
-
-The sample reads `--input anonymous=true` in `config.typ`. Any value other than
-`true` or `false` is rejected. Library callers can set the boolean directly.
-Anonymous mode emits an anonymous author on the cover and removes the template's
-author, email link, institution, programme, supervisor, acknowledgements,
-declaration, PDF author and PDF keywords. These values are omitted from the
-output content, not painted over or hidden. Tests inspect extracted text, parsed
-PDF objects and decoded streams using eight distinct synthetic identity markers.
-
-**It does not anonymise arbitrary manuscript content.** The title, date, abstract,
-chapters, references, figures, external images, appendix and filenames are kept.
-Remove self-identifying prose, self-citations, identifying titles, asset metadata
-and private links yourself. The source files still contain your configuration;
-never distribute them as an anonymous submission. Do not treat this feature as a
-guarantee of blind review anonymity.
-
-## Validation and accessibility
-
-PDF compilation requires only Typst. Optional local checks use Python 3.10+ and
-`pypdf==7.1.1`; this run used Python 3.14.2. In a separate virtual environment:
-
-```sh
-python -m pip install -r scripts/requirements.txt
-python scripts/validate.py
+= Background
+A general textbook provides background: @manning2008.
 ```
 
-The script requires the recorded Typst 0.15.1 baseline, generates files only in
-`build/validation/`, and makes no network requests. It checks normal and anonymous
-builds, byte reproducibility, PDF metadata and identity markers, embedded fonts,
-link targets and linked contents page labels, empty sections, invalid
-configurations, a different page/font configuration, a multi-page contents list,
-long title/body text, a 130-row table and an appendix. Results are recorded in
-`build/validation/results.json`. Render pages with `typst compile --format png`
-for manual visual review after changing layout.
+Add your own records to the initialized bibliography and cite their keys. Do not
+export attachment paths or private notes. The example records were checked with
+[Cambridge University Press](https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C)
+and [Microsoft Research](https://www.microsoft.com/en-us/research/publication/okapi-at-trec-3/).
+The bibliography settings control actual output; there is no bundled private
+research library or separate CSL file.
 
-The sample has a tagged PDF structure, a diagram alternative description,
-semantic table headers, selectable text, linked contents and embedded fonts.
-Reading order was inspected structurally and visually, but no screen-reader
-acceptance or independent standards validator was run. **No PDF/A, PDF/UA or
-accessibility certification is claimed.** Mathematics may require additional
-natural-language descriptions for an accessible submission. Check your own
-content, language, colour contrast, tables and final output.
+## Layout and figures
 
-## Institution-specific requirements
+The cover is physically first but has no printed number or PDF page label. Front
+matter starts at visible roman i; the body restarts at visible Arabic 1. References
+and appendices continue the body page sequence. Appendix headings start at A/A.1.
+Equations and each kind of figure/table use global numbering. Chapters and
+nonempty front sections start on new pages; empty lists are omitted. There is
+no running header, and page numbers are centered in the footer.
 
-Default dimensions, fonts, spacing and section order are generic design choices.
-This project provides no official ECS preset. The public
-[ECSP6003 2026–27 module overview](https://www.southampton.ac.uk/courses/2026-27/modules/ecsp6003)
-does not provide a complete formatting specification. The
-[2010 ECS writing guide record](https://edshare.soton.ac.uk/5940/) is historical
-teaching guidance, not a current MSc compliance certificate. Southampton's
-[research thesis guidance](https://www.southampton.ac.uk/~assets/doc/quality-handbook/Producing%20and%20submitting%20your%20thesis%20-%20student%20guidance.pdf)
-explicitly concerns Doctoral/MPhil degrees; it is not automatically applicable to
-a taught MSc. These sources were checked on 23 November 2026. No separate
-school-specific notes file is needed until current applicable requirements are
-verified.
+Use native `figure`, `table`, mathematics, labels and references. Tables have
+captions above; other figure captions appear below. A native drawing intended
+for the figure list should set `kind: image` and provide an `alt` description,
+as the initialized diagram does. Tables can break across pages and should use
+`table.header` for repeated semantic header cells. The example demonstrates
+numbered figures, a table, an equation, citations and appendix cross-references.
 
-## Licence and maintenance
+Default typography is an author design choice, not an institutional requirement.
+Libertinus Serif and New Computer Modern Math are available in the tested CLI's
+embedded fonts. No font installation or Universe drawing package is required.
+If you choose other fonts, install them appropriately and validate the output.
 
-The newly written template, example prose/diagram/data and helper code are under
-the MIT licence in `LICENSE`. Keep that notice with redistributed copies. No
-third-party template source, school logo, private declaration, research asset,
-font file or original project history is included. Compiler fonts, optional test
-tools and the publications have their own provenance; see `THIRD_PARTY.md`.
+Optional abbreviations, symbols and glossary sections follow the figure/table
+lists, retain Roman page numbers and appear in Contents. Supply native content,
+for example `abbreviations: [ / IR: Information retrieval. ]`. Each defaults to
+`none`, so existing documents keep their layout. These slots do not collect terms
+automatically. `frontmatter-order` changes only the order of abstract,
+acknowledgements and declaration; anonymous mode still suppresses the latter two.
 
-The maintainable baseline is deliberately small. Recheck references, licences,
-privacy and rendered output when upgrading Typst, changing fonts or adding
-packages. There is no automatic CI, publication or deployment workflow. The
-source allowlist is `release-files.txt`; generated PDFs, local build output and
-private audit records are excluded from the source repository. Version v0.1.0
-uses the documented local acceptance checks; CI remains a possible later addition.
+## Anonymous mode
+
+In an initialized project, `--input anonymous=true` sets the boolean in
+`config.typ`; only the strings `true` and `false` are accepted. Package callers
+can set `config.anonymous` directly. Anonymous output omits the author, email,
+mailto link, institution, programme, supervisor, acknowledgements, declaration,
+PDF author and PDF keywords. The cover shows an anonymous author.
+
+This does not anonymize arbitrary content. The title, date, abstract, body,
+references, figures, optional abbreviation/symbol/glossary content, appendix and filenames remain. Inspect self-citations,
+embedded resources and identifying prose yourself. Source files still contain
+configuration values and are not an anonymous submission. This is not a guarantee
+of blind-review anonymity.
+
+## Reproducibility and limits
+
+For a fixed timestamp and compiler-bundled fonts:
+
+```sh
+typst compile --ignore-system-fonts --creation-timestamp 0 main.typ sample.pdf
+typst compile --ignore-system-fonts --creation-timestamp 0 --input anonymous=true main.typ sample-anonymous.pdf
+```
+
+The sample date is explicit, and PDF document dates are disabled. Byte equality
+is tested only on the recorded compiler/environment, not all platforms or future
+versions. Long titles, multi-page contents, a 130-row table and invalid settings
+are covered by the development repository's local tests.
+
+The sample has selectable text, embedded fonts, a tagged structure, semantic table
+headers, a figure description and linked references. It has not received PDF/A,
+PDF/UA or screen-reader certification. Mathematics and your own content may need
+additional accessibility work. Special binding layouts, landscape inserts and
+other language/font combinations require their own validation.
+
+## Licences
+
+The repository's existing `LICENSE` remains **MIT**, copyright 2026 Cyberl-ty02.
+It covers the package implementation and files outside `template/`, including
+this README and the generated preview image. The entire editable `template/`
+scaffold is separately offered under **MIT-0**, recorded in `template/LICENSE`
+and its source headers. The manifest therefore declares `MIT AND MIT-0` for
+these distinct parts, not two conflicting requirements on every file.
+
+You may use, modify and distribute the scaffold and your documents without an
+attribution or licence-text requirement from the scaffold. This does not change
+the licences of publications you cite, fonts, or resources you add. Retain the MIT
+notice if redistributing the package implementation. Tool/font provenance and
+separate third-party terms are in [THIRD_PARTY.md](THIRD_PARTY.md). No third-party
+template code, institutional assets, private declarations or font files are
+shipped.

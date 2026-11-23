@@ -1,0 +1,15 @@
+LICENSE
+README.md
+THIRD_PARTY.md
+lib.typ
+template.typ
+typst.toml
+thumbnail.png
+template/LICENSE
+template/main.typ
+template/config.typ
+template/appendix.typ
+template/references.bib
+template/chapters/introduction.typ
+template/chapters/methodology.typ
+template/chapters/conclusion.typ

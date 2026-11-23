@@ -1,0 +1,2 @@
+# Optional local page rendering for the synthetic long-document acceptance.
+pymupdf==2.1
