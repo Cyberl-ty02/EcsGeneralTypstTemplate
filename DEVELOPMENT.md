@@ -58,8 +58,9 @@ table, reordered front matter and two appendices. Results and images are under
 `--package-path <local-packages-directory>` to test the actual package interface.
 The long fixture must compile with identical hashes through both interfaces.
 
-The manifest's excludes are a convenience for development-directory installs.
-The exact submission is still selected by the explicit allowlist. Do not copy
+The exact submission and local validation installs use the explicit allowlist.
+The minimal manifest has no development-file exclusions: those can also hide
+a template's initialized entrypoint in upstream checking. Do not copy
 the whole repository into typst/packages. Official destination:
 `packages/preview/quiet-quill/0.2.0/`.
 
