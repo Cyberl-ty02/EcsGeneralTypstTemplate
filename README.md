@@ -8,11 +8,13 @@ Southampton or ECS template. The development repository's historical `Ecs` name
 implies no institutional endorsement. Always check your own institution's current
 format and submission requirements.
 
-## Start a document
+Quiet Quill 0.2.0 is available from
+[Typst Universe](https://typst.app/universe/package/quiet-quill/).
+
+## Use from Typst Universe
 
 Requires **Typst 0.15.0 or newer**; tested with 0.15.0 and 0.15.1.
-The proposed package version is **0.2.0**. Before it is accepted into the preview
-registry, the commands below require a local installation of this candidate.
+Install version **0.2.0** from Typst Universe:
 
 ```sh
 typst init @preview/quiet-quill:0.2.0 my-dissertation
@@ -21,20 +23,30 @@ typst compile main.typ sample.pdf
 typst compile --input anonymous=true main.typ sample-anonymous.pdf
 ```
 
-For pre-submission local testing, place the package at
-`local-packages/preview/quiet-quill/0.2.0`, then use the CLI's package-path option:
-
-```sh
-typst init --package-path local-packages @preview/quiet-quill:0.2.0 my-dissertation
-typst compile --package-path local-packages my-dissertation/main.typ sample.pdf
-```
-
 The initialized project contains `main.typ`, `config.typ`, three short chapters,
 an appendix, two bibliography records and its own MIT-0 `LICENSE`. It contains
 no package implementation or parent-directory imports. Edit `config.typ` and
 chapter files; add a chapter with an `#include` in `main.typ`. All identities,
 collections, diagrams, scores and conclusions are fictional. The two cited
 publications are genuine, but no publication text or research results are copied.
+
+## Use from this repository
+
+The source repository also provides a standalone synthetic example that imports
+the local `template.typ` directly:
+
+```sh
+git clone https://github.com/Cyberl-ty02/EcsGeneralTypstTemplate.git
+cd EcsGeneralTypstTemplate
+typst compile --root . main.typ sample.pdf
+typst compile --root . --input anonymous=true main.typ sample-anonymous.pdf
+```
+
+This route does not install a Universe package. It is useful for reviewing the
+current source, adapting the complete example, or contributing to the template.
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the package export workflow and optional
+validation suites. The source release allowlist is `release-files.txt`; the
+minimal Universe package allowlist is `universe-files.txt`.
 
 ## Package API
 

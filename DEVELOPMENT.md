@@ -1,8 +1,9 @@
-# Local development: quiet-quill 0.2.0 candidate
+# Local development: quiet-quill 0.2.0
 
-This is a local submission-preparation branch. Version 0.1.0 remains the released
-standalone template. No 0.2.0 tag, remote branch, fork or PR is created by these
-instructions.
+Version 0.2.0 is published on
+[Typst Universe](https://typst.app/universe/package/quiet-quill/). Version 0.1.0
+remains in the repository history as the earlier standalone template. This guide
+describes how to work from source and revalidate the same package implementation.
 
 The original root `main.typ`, `config.typ`, chapters and bibliography remain a
 standalone compatibility example. The package scaffold lives under `template/`
@@ -14,7 +15,24 @@ released example's normal and anonymous PDF hashes on the recorded compiler.
 The minimum supported compiler is 0.15.0, independently validated with its official
 CLI and the isolated initialization and synthetic long-document suites.
 
-## Prepare the minimal submission tree
+## Use the standalone source example
+
+The root `main.typ`, `config.typ`, chapters and bibliography are a standalone
+synthetic example. Run these commands from the repository root:
+
+```sh
+typst compile --root . main.typ sample.pdf
+typst compile --root . --input anonymous=true main.typ sample-anonymous.pdf
+```
+
+PDF files are ignored by Git. For a fixed timestamp and compiler-bundled fonts:
+
+```sh
+typst compile --root . --ignore-system-fonts --creation-timestamp 0 main.typ sample.pdf
+typst compile --root . --ignore-system-fonts --creation-timestamp 0 --input anonymous=true main.typ sample-anonymous.pdf
+```
+
+## Prepare the minimal package tree
 
 ```sh
 python scripts/prepare_universe.py
@@ -60,7 +78,7 @@ table, reordered front matter and two appendices. Results and images are under
 `--package-path <local-packages-directory>` to test the actual package interface.
 The long fixture must compile with identical hashes through both interfaces.
 
-The exact submission and local validation installs use the explicit allowlist.
+The exact package and local validation installs use the explicit allowlist.
 The minimal manifest has no development-file exclusions: those can also hide
 a template's initialized entrypoint in upstream checking. Do not copy
 the whole repository into typst/packages. Official destination:
@@ -73,7 +91,6 @@ has MIT-0 terms in `template/LICENSE`; those terms remove attribution obligation
 from normal scaffold use. The package README explains this split, and remains
 included in the runtime bundle.
 
-Before a future submission, recheck the upstream naming availability and rules,
-review the exact 15-file submission, and obtain publication authorization. The
-current manifest, thumbnail and local commit are preparation artifacts. A
-submission PR and any push require a separate decision.
+For a future release, recheck the upstream naming availability and rules, review
+the exact allowlisted package, and obtain publication authorization. Push,
+tagging and release creation remain separate decisions.

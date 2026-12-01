@@ -3,6 +3,7 @@ appendix.typ
 chapters/conclusion.typ
 chapters/introduction.typ
 chapters/methodology.typ
+CHANGELOG.md
 config.typ
 DEVELOPMENT.md
 lib.typ
@@ -11,6 +12,7 @@ main.typ
 README.md
 references.bib
 release-files.txt
+release-notes/v0.2.0.md
 scripts/prepare_universe.py
 scripts/requirements.txt
 scripts/requirements-render.txt
